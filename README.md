@@ -6,7 +6,8 @@ Clickable, functional prototype prepared for **Tender ref. QCI/IT/0626/536 — E
 Just open **`index.html`** in any modern browser (Chrome / Edge). No server, no build, no internet required — everything is self-contained (custom CSS, inline SVG icons, vanilla JS, mock data).
 
 - On the login screen, **pick any of the 8 roles** to explore that stakeholder's view.
-- As **Super Admin → Roles & Workflow / Users**, use **Login-as** to impersonate any user (audit-logged banner appears in the top bar).
+- **User management** (create users, assign roles, activate/deactivate) is available only to the **System Administrator** role.
+- Click the **user menu** (top-right avatar) for **My Profile**, **Switch Role**, and **Log out**.
 - Use the **role switcher** (top-right) to change active role at any time.
 - The **chatbot** (bottom-right) is the internal team discussion module.
 - Deep-link directly to a role/screen, e.g. `index.html?role=finance#/finance`.
@@ -16,7 +17,7 @@ Just open **`index.html`** in any modern browser (Chrome / Edge). No server, no 
 |---|---|
 | a. UI / navigation / terminology | Breadcrumbs, return-to-dashboard, renamed labels throughout |
 | b. Dashboard, Accredited List, certificates | Dashboards · **Accredited List** (5 scheme-wise counters) · pending-by-role · **Certificate** |
-| c. Roles, access, workflow, login-as | **Roles & Workflow**, **Users & Login-as**, role-switcher, audit log |
+| c. Roles, access, workflow | **Roles & Workflow**, **User Management** (admin only), role-switcher, audit log |
 | d. Application form, CAB profile, annexures | **Application detail** (form/annexures/findings/payment tabs) · **CAB Profile** |
 | e. Payment / scrutiny / registration flexibility | Applications + **payment bypass** (not blocking), traceability retained |
 | f. Accreditation Process / Event mgmt | **Create Accreditation Process** (renamed, optional dates, Process Mode) |
@@ -27,7 +28,7 @@ Just open **`index.html`** in any modern browser (Chrome / Edge). No server, no 
 | k. Email / notification / recipient | **Notifications** (configurable templates, TO/CC mapping) |
 | l. Messenger / collaboration | **Discussions** + floating chatbot (role-restricted, history) |
 | m. Finance, invoice, payment, ledger | **Finance Console** (pending/completed, payment tracker, short-payment, bank bypass, fee tables) · **CAB Ledger** · **Payment Tracker** |
-| §5 Security · §2 Audit | **Audit Log** (role-switch, login-as, bypass, withdraw, man-day, approvals) |
+| §5 Security · §2 Audit | **Audit Log** (role-switch, user management, bypass, withdraw, man-day, approvals) |
 | §9 Internal team chatbot | Chatbot widget + Discussions page |
 
 ## Files

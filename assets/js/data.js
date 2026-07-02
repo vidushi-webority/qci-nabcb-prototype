@@ -54,7 +54,7 @@ const SCHEMES = [
 
 /* ---- roles ---- */
 const ROLES = {
-  admin:   {name:'Super Admin',       short:'SA', desc:'User mgmt, login-as, accredited list, audit'},
+  admin:   {name:'System Administrator', short:'SA', desc:'User management, accredited list, audit'},
   cab:     {name:'CAB User',          short:'CB', desc:'Applications, annexures, payments, certificates'},
   do:      {name:'Dealing Officer',   short:'DO', desc:'Pickup, scrutiny, findings, recommendation'},
   no:      {name:'Nodal Officer / PR',short:'NO', desc:'Review & forward recommendations'},
@@ -68,7 +68,7 @@ const ROLES = {
 const NAV = {
   admin:[
     ['Overview',[['dashboard','Dashboard','grid'],['accredited','Accredited List','award'],['applications','Applications','file',12]]],
-    ['Administration',[['roles','Roles & Workflow','switch'],['users','Users & Login-as','users'],['audit','Audit Log','shield']]],
+    ['Administration',[['roles','Roles & Workflow','switch'],['users','User Management','users'],['audit','Audit Log','shield']]],
     ['Records',[['certificate','Certificates','award'],['notifications','Notifications','bell',4]]],
   ],
   cab:[
@@ -188,7 +188,7 @@ const NOTIFS = [
 
 /* ---- audit log ---- */
 const AUDIT = [
-  {tag:'LOGIN-AS',who:'Super Admin → CAB (Acme)',t:'30-Jun 10:42',d:'Impersonation session started · credentials not exposed'},
+  {tag:'USER-CREATED',who:'System Admin',t:'30-Jun 10:42',d:'New Official user "R. Sinha" created · role Dealing Officer assigned'},
   {tag:'PAYMENT-BYPASS',who:'Admin',t:'30-Jun 10:05',d:'SafeFood Assurance marked payment bypass for scrutiny'},
   {tag:'ROLE-SWITCH',who:'R. Menon',t:'29-Jun 17:20',d:'Switched active role Assessor → Team Leader'},
   {tag:'FINDING-WITHDRAW',who:'DO',t:'29-Jun 14:11',d:'Withdrew CN-1240-05 (duplicate clause) · reason captured'},
@@ -217,3 +217,27 @@ const CHAT = {
     {who:'Secretariat',me:false,txt:'Reminder: financial-year update window opens 1 Apr.'},
   ],
 };
+
+/* ---- per-role current-user profile ---- */
+const PROFILE = {
+  admin:   {name:'Rahul Verma',      email:'admin@qcin.org',        phone:'+91 98110 45231', desig:'System Administrator', dept:'NABCB IT',        emp:'QCI-IT-0012', loc:'QCI HQ, New Delhi', joined:'12-Mar-2021', reports:'Head of IT'},
+  cab:     {name:'Acme Certification',email:'contact@acmecert.in',   phone:'+91 22 4512 8890', desig:'CAB Authorised Signatory', dept:'Acme Certification Pvt Ltd', emp:'NABCB-CAB-001248', loc:'Pune, Maharashtra', joined:'08-Jan-2020', reports:'—'},
+  do:      {name:'R. Sinha',         email:'r.sinha@qcin.org',      phone:'+91 98188 22140', desig:'Dealing Officer', dept:'NABCB Operations', emp:'QCI-OPS-0245', loc:'QCI HQ, New Delhi', joined:'19-Jul-2022', reports:'Nodal Officer'},
+  no:      {name:'A. Krishnan',      email:'a.krishnan@qcin.org',   phone:'+91 98110 77821', desig:'Nodal Officer / PR', dept:'NABCB Operations', emp:'QCI-OPS-0102', loc:'QCI HQ, New Delhi', joined:'02-Feb-2019', reports:'CEO / Convenor'},
+  ceo:     {name:'Dr. S. Rao',       email:'ceo@qcin.org',          phone:'+91 98110 10001', desig:'CEO / Convenor', dept:'NABCB Secretariat', emp:'QCI-SEC-0001', loc:'QCI HQ, New Delhi', joined:'01-Apr-2017', reports:'Board'},
+  assessor:{name:'Dr. R. Menon',     email:'r.menon@assessors.qcin.org', phone:'+91 99400 33120', desig:'Lead Assessor (TL)', dept:'Empanelled Assessors', emp:'NABCB-AS-0442', loc:'Chennai, Tamil Nadu', joined:'15-Sep-2018', reports:'Assessment Monitoring'},
+  acm:     {name:'A. Banerjee',      email:'a.banerjee@acm.qcin.org', phone:'+91 98300 55471', desig:'ACM Chairperson', dept:'Accreditation Committee', emp:'NABCB-ACM-0071', loc:'Kolkata, West Bengal', joined:'22-Nov-2020', reports:'Convenor'},
+  finance: {name:'Finance Desk',     email:'accounts@qcin.org',     phone:'+91 11 2337 8056', desig:'Finance / Accounts Officer', dept:'Finance & Accounts', emp:'QCI-FIN-0088', loc:'QCI HQ, New Delhi', joined:'10-Jun-2021', reports:'Deputy Director (F&A)'},
+};
+
+/* ---- managed users (System Admin only) ---- */
+const MANAGED_USERS = [
+  {name:'Acme Certification',   group:'CAB',        roles:'CAB User',            status:'Active',  key:'cab',     init:'AC'},
+  {name:'R. Sinha',             group:'Official',   roles:'Dealing Officer',     status:'Active',  key:'do',      init:'RS'},
+  {name:'A. Krishnan',          group:'Official',   roles:'Nodal Officer / PR',  status:'Active',  key:'no',      init:'AK'},
+  {name:'Dr. S. Rao',           group:'Official',   roles:'CEO / Convenor',      status:'Active',  key:'ceo',     init:'SR'},
+  {name:'Dr. R. Menon',         group:'Assessor',   roles:'Assessor (TL)',       status:'Active',  key:'assessor',init:'RM'},
+  {name:'A. Banerjee',          group:'Committee',  roles:'ACM Chair · TL',      status:'Active',  key:'acm',     init:'AB'},
+  {name:'Finance Desk',         group:'Official',   roles:'Finance / Accounts',  status:'Active',  key:'finance', init:'FD'},
+  {name:'GreenAudit LLP',       group:'CAB',        roles:'CAB User',            status:'Inactive',key:'cab',     init:'GA'},
+];

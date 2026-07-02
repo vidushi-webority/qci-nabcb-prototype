@@ -1,7 +1,7 @@
 /* ============================================================
    NABCB Portal Prototype — application logic
    ============================================================ */
-const S = { role:'do', impersonatingFrom:null, route:'dashboard', chatGroup:CHAT_GROUPS[0] };
+const S = { role:'do', route:'dashboard', chatGroup:CHAT_GROUPS[0] };
 
 const ROUTE_TITLE = {
   dashboard:'Dashboard', accredited:'Accredited List', applications:'Applications',
@@ -9,8 +9,8 @@ const ROUTE_TITLE = {
   'assessment-team':'Assessment Team & Man-Days', findings:'Findings · NC · Concern · Observation',
   recommendation:'Recommendation', agenda:'Agenda · ACM · MOM', finance:'Finance Console — Invoices & Payments',
   ledger:'CAB Ledger', certificate:'Certificate', 'chatbot-page':'Internal Discussions',
-  roles:'Roles & Workflow Configuration', users:'Users & Login-as', audit:'Audit Log',
-  notifications:'Notifications', 'payment-tracker':'Payment Tracker',
+  roles:'Roles & Workflow Configuration', users:'User Management', audit:'Audit Log',
+  notifications:'Notifications', 'payment-tracker':'Payment Tracker', profile:'My Profile',
 };
 
 /* ---------- helpers ---------- */
@@ -43,7 +43,7 @@ function init(){
   // login features
   el('loginFeats').innerHTML=[
     ['layers','5 scheme-wise dashboard counters & pending-by-role counts'],
-    ['switch','Multi-role login with role-switching & audit-logged login-as'],
+    ['switch','Multi-role users with role-switching & role-based access control'],
     ['invoice','In-portal Finance console: fees, invoices, short-payment, ledger'],
     ['gavel','Recommendation → Agenda → ACM → MOM → decision workflow'],
   ].map(([i,t])=>`<div class="feat">${icon(i,'sm')}<span>${t}</span></div>`).join('');
@@ -56,19 +56,22 @@ function init(){
 }
 
 function login(role){
-  S.role=role; S.impersonatingFrom=null;
+  S.role=role;
   el('login').classList.add('hidden'); el('app').classList.remove('hidden');
   renderNav(); setUser();
   location.hash='#/dashboard'; router();
   buildChat();
 }
+function logout(){
+  closeDrop();
+  el('app').classList.add('hidden'); el('login').classList.remove('hidden');
+  location.hash='';
+}
 function setUser(){
-  const r=ROLES[S.role];
-  el('avatar').textContent=r.short; el('whoName').textContent=r.name;
-  el('whoRole').textContent=S.impersonatingFrom?'Login-as session':'Active role';
-  // impersonation banner
-  el('impersonateBanner').innerHTML = S.impersonatingFrom
-    ? `<div class="banner-impersonate">${icon('eye','sm')} Login-as: <b>${ROLES[S.role].name}</b><button data-action="end-impersonate">Exit</button></div>` : '';
+  const r=ROLES[S.role]; const p=PROFILE[S.role]||{};
+  el('avatar').textContent=r.short;
+  el('whoName').textContent=p.name||r.name;
+  el('whoRole').textContent=r.name;
 }
 
 /* ---------- nav ---------- */
@@ -105,7 +108,7 @@ function router(){
 function onClick(e){
   const t=e.target.closest('[data-login],[data-nav],[data-action],[data-close],[data-tab],[data-vp],[data-cg]');
   // close dropdowns when clicking outside
-  if(!e.target.closest('#dropRoot,#roleSwitch,#notifBtn')) closeDrop();
+  if(!e.target.closest('#dropRoot,#userMenu,#notifBtn')) closeDrop();
   if(!t) return;
 
   if(t.dataset.close){closeModal();return;}
@@ -124,32 +127,35 @@ function onClick(e){
    ACTIONS
    ============================================================ */
 const ACTIONS={
-  'toggle-roles':()=>{
+  'toggle-user':()=>{
     const r=el('dropRoot');
     if(r.innerHTML){closeDrop();return;}
+    const p=PROFILE[S.role]||{}; const ro=ROLES[S.role];
+    r.innerHTML=`<div class="dropdown">
+      <div class="usercard"><div class="avatar">${ro.short}</div><div><div class="ti" style="font-weight:700">${p.name||ro.name}</div><div class="tt">${p.desig||ro.name}</div></div></div>
+      <div class="di" data-action="go-profile"><div class="ico">${icon('user','sm')}</div><div><div class="ti">My Profile</div><div class="tt">View & edit your details</div></div></div>
+      <div class="di" data-action="switch-role-menu"><div class="ico">${icon('switch','sm')}</div><div><div class="ti">Switch Role</div><div class="tt">Change your active role view</div></div></div>
+      <div class="di danger" data-action="logout"><div class="ico">${icon('logout','sm')}</div><div><div class="ti">Log out</div><div class="tt">End this session</div></div></div>
+    </div>`;
+  },
+  'go-profile':()=>{closeDrop();location.hash='#/profile';},
+  'switch-role-menu':()=>{
+    const r=el('dropRoot');
     r.innerHTML=`<div class="dropdown"><div class="dh">Switch active role ${icon('switch','sm')}</div>`+
-      Object.entries(ROLES).map(([k,ro])=>`<div class="di role-opt ${k===S.role?'cur':''}" data-action="switch-role" data-role="${k}">
+      Object.entries(ROLES).map(([k,ro])=>`<div class="di ${k===S.role?'':''}" data-action="switch-role" data-role="${k}">
         <div class="ico">${icon('user','sm')}</div><div><div class="ti">${ro.name}</div><div class="tt">${ro.desc}</div></div>
         ${k===S.role?icon('check','sm'):''}</div>`).join('')+`</div>`;
   },
   'switch-role':(t)=>{const k=t.dataset.role;closeDrop();if(k===S.role)return;
-    S.role=k;S.impersonatingFrom=null;renderNav();setUser();location.hash='#/dashboard';router();
-    toast('Active role switched to '+ROLES[k].name+' · logged to audit','switch');},
+    S.role=k;renderNav();setUser();location.hash='#/dashboard';router();
+    toast('Active role switched to '+ROLES[k].name,'switch');},
+  'logout':()=>{logout();},
   'toggle-notifs':()=>{
     const r=el('dropRoot');if(r.innerHTML){closeDrop();return;}
     r.innerHTML=`<div class="dropdown"><div class="dh">Notifications <span class="linklike" data-nav="notifications">View all</span></div>`+
       NOTIFS.slice(0,4).map(n=>`<div class="di"><div class="ico">${icon(n.icon,'sm')}</div><div><div class="ti">${n.ti}</div><div class="tt">${n.tt}</div><div class="tt" style="margin-top:2px">${n.t}</div></div></div>`).join('')+`</div>`;
   },
   'search':()=>toast('Global search — type a CAB, application no. or invoice','search'),
-  'end-impersonate':()=>{S.role=S.impersonatingFrom;S.impersonatingFrom=null;renderNav();setUser();location.hash='#/dashboard';router();toast('Login-as session ended · logged to audit','shield');},
-  'login-as':(t)=>{const k=t.dataset.role;S.impersonatingFrom=S.role;S.role=k;closeModal();renderNav();setUser();location.hash='#/dashboard';router();
-    toast('Now viewing as '+ROLES[k].name+' · login-as is audit logged, credentials not exposed','eye');},
-  'open-login-as':()=>{
-    modal('Login-as another user',
-      `<div class="note">${icon('shield','sm')} Super Admin can operate as another user for support. The session is <b>audit logged</b> and the actual user credentials are never exposed.</div>
-      <div class="role-pick" style="grid-template-columns:1fr 1fr;margin-top:14px">`+
-      ['cab','do','no','ceo','assessor','acm','finance'].map(k=>`<button data-action="login-as" data-role="${k}"><span class="chip">${ROLES[k].short}</span><span class="rn">${ROLES[k].name}</span><span class="rd">${ROLES[k].desc}</span></button>`).join('')+`</div>`);
-  },
   'view-app':(t)=>{location.hash='#/application/'+t.dataset.id;},
   'mark-complete':(t)=>{toast('Application '+t.dataset.id+' marked Completed · removed from active queues','checkc');},
   'bypass-pay':(t)=>{
@@ -215,13 +221,55 @@ const ACTIONS={
   'calc-manday':()=>toast('Man-days auto-calculated from assessor dates · total updated','clock'),
   'download':(t)=>toast('Downloading '+(t.dataset.name||'document')+' …','download'),
   'add-attendee':()=>toast('Recipient added to mapping (TO/CC configurable)','users'),
+  // ---- User Management (System Admin only) ----
+  'add-user':()=>{
+    modal('Add user',
+      `<div class="form-row"><label>Full name</label><input class="f" placeholder="e.g. R. Sinha"></div>
+       <div class="form-row"><label>Email</label><input class="f" placeholder="name@qcin.org"></div>
+       <div class="form-row"><label>Role group</label><select class="f"><option>CAB</option><option>Official</option><option>Committee</option><option>Assessor</option></select></div>
+       <div class="form-row"><label>Assign role(s)</label><select class="f"><option>CAB User</option><option>Dealing Officer</option><option>Nodal Officer / PR</option><option>CEO / Convenor</option><option>Assessor (TL/TM)</option><option>ACM Chair / Member</option><option>Finance / Accounts</option></select></div>
+       <div class="note">${icon('shield','sm')} Role-based access is applied on every screen, list & API. User creation is audit-logged.</div>`,
+      `<button class="btn" data-close="1">Cancel</button><button class="btn primary" data-action="confirm-user" data-close="1">Create user</button>`);
+  },
+  'confirm-user':()=>toast('User created & invite email sent · audit logged','users'),
+  'edit-user':(t)=>{
+    modal('Edit user — '+(t.dataset.name||''),
+      `<div class="form-row"><label>Full name</label><input class="f" value="${t.dataset.name||''}"></div>
+       <div class="form-row"><label>Assigned roles</label><input class="f" value="${t.dataset.roles||''}"></div>
+       <div class="form-row"><label>Status</label><select class="f"><option>Active</option><option>Inactive</option></select></div>`,
+      `<button class="btn" data-close="1">Cancel</button><button class="btn primary" data-action="save-generic" data-close="1">Save changes</button>`);
+  },
+  'toggle-user-status':(t)=>toast('User "'+(t.dataset.name||'')+'" status updated · audit logged','checkc'),
+  'reset-pw-user':(t)=>toast('Password reset link sent to '+(t.dataset.name||'the user'),'shield'),
+  // ---- Profile ----
+  'edit-profile':()=>{
+    const p=PROFILE[S.role]||{};
+    modal('Edit profile',
+      `<div class="form-row"><label>Full name</label><input class="f" value="${p.name||''}"></div>
+       <div class="form-row"><label>Email</label><input class="f" value="${p.email||''}"></div>
+       <div class="form-row"><label>Phone</label><input class="f" value="${p.phone||''}"></div>
+       <div class="form-row"><label>Designation</label><input class="f" value="${p.desig||''}"></div>
+       <div class="form-row"><label>Location</label><input class="f" value="${p.loc||''}"></div>`,
+      `<button class="btn" data-close="1">Cancel</button><button class="btn primary" data-action="save-generic" data-close="1">Save profile</button>`);
+  },
+  'change-pw':()=>{
+    modal('Change password',
+      `<div class="form-row"><label>Current password</label><input class="f" type="password" placeholder="••••••••"></div>
+       <div class="form-row"><label>New password</label><input class="f" type="password" placeholder="••••••••"></div>
+       <div class="form-row"><label>Confirm new password</label><input class="f" type="password" placeholder="••••••••"></div>
+       <div class="note">${icon('shield','sm')} Sessions follow the existing portal login, logout & timeout policy.</div>`,
+      `<button class="btn" data-close="1">Cancel</button><button class="btn primary" data-action="confirm-pw" data-close="1">Update password</button>`);
+  },
+  'confirm-pw':()=>toast('Password updated successfully','checkc'),
+  'upload-avatar':()=>toast('Profile photo upload — choose an image','user'),
 };
 
 /* topbar buttons wiring (search/notif/roleswitch) handled via data-action added post-init */
 function wireTopbar(){
   el('searchBtn').setAttribute('data-action','search');
   el('notifBtn').setAttribute('data-action','toggle-notifs');
-  el('roleSwitch').setAttribute('data-action','toggle-roles');
+  el('userMenu').setAttribute('data-action','toggle-user');
+  el('logoutBtn').setAttribute('data-action','logout');
   el('chatFab').setAttribute('data-action','toggle-chat');
 }
 
@@ -638,33 +686,123 @@ VIEWS.certificate=()=>`
 
 /* ----- Roles & Workflow ----- */
 VIEWS.roles=()=>`
-  ${pageHead('Roles & Workflow Configuration','DO/NO/PR consolidation, multi-role, role-switch & login-as')}
+  ${pageHead('Roles & Workflow Configuration','DO/NO/PR consolidation, multi-role & role-switching')}
   <div class="grid g-2">
     <div class="card"><div class="ch"><h3>Role matrix</h3></div><div class="cb">
       ${[['DO can pick from common pool',true],['DO = NO (same user) allowed',true],['PR role active',false],['NO approval required before CEO',true],['One user may hold multiple roles',true],['Role-switching enabled',true]].map(([t,on])=>
-        `<div class="flex between aic" style="padding:9px 0;border-bottom:1px solid var(--line)"><span>${t}</span><div class="switch ${on?'on':''}" data-action="save-generic"></div></div>`).join('')}
+        `<div class="flex between aic" style="padding:9px 0;border-bottom:1px solid var(--outline)"><span>${t}</span><div class="switch ${on?'on':''}" data-action="save-generic"></div></div>`).join('')}
     </div></div>
     <div class="card"><div class="ch"><h3>Official users vs committee members</h3></div><div class="cb">
       <p class="muted">Maintained as separate role groups with independently configured access, responsibilities & workflow actions.</p>
-      <div class="note">${icon('shield','sm')} Role-level access is enforced on all screens, buttons, lists, APIs, reports & workflow actions. Login-as is audit logged and never exposes credentials.</div>
-      <button class="btn primary mt16" data-action="open-login-as">${icon('eye','sm')}Login-as a user</button>
+      <div class="note">${icon('shield','sm')} Role-level access is enforced on all screens, buttons, lists, APIs, reports & workflow actions.</div>
+      <button class="btn primary mt16" data-nav="users">${icon('users','sm')}Open User Management</button>
     </div></div>
   </div>`;
 
-/* ----- Users & Login-as ----- */
-VIEWS.users=()=>`
-  ${pageHead('Users & Login-as','Controlled impersonation for support — fully audit logged')}
-  <div class="card"><div class="ch"><h3>Portal users</h3><button class="btn sm primary" data-action="save-generic">${icon('plus','sm')}Add user</button></div>
-   <div class="cb flush"><div class="table-wrap"><table class="tbl"><thead><tr><th>User</th><th>Role group</th><th>Active roles</th><th>Status</th><th>Actions</th></tr></thead><tbody>`+
-   [['Acme Certification','CAB','CAB User','Active','cab'],['R. Sinha','Official','DO, NO','Active','do'],['A. Banerjee','Committee','ACM Chair, TL','Active','acm'],['Finance Desk','Official','Finance','Active','finance']].map(u=>
-     `<tr><td><b>${u[0]}</b></td><td>${u[1]}</td><td>${u[2]}</td><td><span class="badge2 b-green">${u[3]}</span></td>
-      <td><div class="actions"><button class="btn sm" data-action="login-as" data-role="${u[4]}">${icon('eye','sm')}Login-as</button><button class="btn sm" data-action="save-generic">${icon('edit','sm')}Edit</button></div></td></tr>`).join('')+
-   `</tbody></table></div></div></div>
-   <div class="note mt16">${icon('shield','sm')} Login-as starts an impersonation session shown in the top bar; exit returns to Super Admin. Both start & end are recorded in the audit log.</div>`;
+/* ----- User Management (System Admin only) ----- */
+VIEWS.users=()=>{
+  if(S.role!=='admin') return `${pageHead('User Management','Restricted')}
+    <div class="card"><div class="cb center" style="padding:50px">
+      <div style="width:60px;height:60px;border-radius:50%;background:var(--error-lt);color:var(--error);display:grid;place-items:center;margin:0 auto 16px">${icon('shield','lg')}</div>
+      <h3>Restricted to System Administrator</h3>
+      <p class="muted mt8">User management — creating users, assigning roles and activating/deactivating accounts — is available only to the System Administrator role.</p>
+    </div></div>`;
+  return `${pageHead('User Management','Create users, assign roles & control access — System Administrator only')}
+   <div class="grid g-4" style="margin-bottom:16px">
+     ${kpi('users','#1B84FF','#ECF3FF',String(MANAGED_USERS.length),'Total users')}
+     ${kpi('check','#17C653','#EAFFF1',String(MANAGED_USERS.filter(u=>u.status==='Active').length),'Active')}
+     ${kpi('shield','#F6B100','#FFF8DD','7','Role groups')}
+     ${kpi('switch','#7239EA','#F1ECFD','3','Multi-role users')}
+   </div>
+   <div class="card"><div class="ch"><h3>Portal users</h3>
+     <div class="flex gap8"><input class="f" style="width:200px" placeholder="Search user / role"><button class="btn sm primary" data-action="add-user">${icon('plus','sm')}Add user</button></div></div>
+    <div class="cb flush"><div class="table-wrap"><table class="tbl"><thead><tr><th>User</th><th>Role group</th><th>Assigned role(s)</th><th>Status</th><th>Actions</th></tr></thead><tbody>`+
+    MANAGED_USERS.map(u=>`<tr>
+      <td><div class="flex aic gap8"><span class="initial-badge">${u.init}</span><b>${u.name}</b></div></td>
+      <td>${u.group}</td><td>${u.roles}</td>
+      <td>${u.status==='Active'?'<span class="badge2 b-green">Active</span>':'<span class="badge2 b-red">Inactive</span>'}</td>
+      <td><div class="actions">
+        <button class="btn sm" data-action="edit-user" data-name="${u.name}" data-roles="${u.roles}">${icon('edit','sm')}Edit</button>
+        <button class="btn sm" data-action="reset-pw-user" data-name="${u.name}">${icon('shield','sm')}Reset PW</button>
+        <button class="btn sm ${u.status==='Active'?'danger':'success'}" data-action="toggle-user-status" data-name="${u.name}">${u.status==='Active'?'Deactivate':'Activate'}</button>
+      </div></td></tr>`).join('')+
+    `</tbody></table></div></div></div>
+   <div class="note mt16">${icon('shield','sm')} Every user create, role assignment and activate/deactivate action is <b>audit-logged</b>. Role-based access control governs all screens, buttons, lists & APIs.</div>`;
+};
+
+/* ----- Profile ----- */
+VIEWS.profile=()=>{
+  const p=PROFILE[S.role]||{}; const ro=ROLES[S.role];
+  return `${pageHead('My Profile','Your account details, security & preferences')}
+   <div class="profile-hero">
+     <div class="avatar">${ro.short}</div>
+     <div>
+       <div class="pn">${p.name||ro.name}</div>
+       <div class="pr">${p.desig||ro.name} · ${p.dept||''}</div>
+       <div class="pmeta">
+         <span>${icon('file','sm')} ${p.emp||'—'}</span>
+         <span>${icon('bell','sm')} ${p.email||'—'}</span>
+         <span>${icon('users','sm')} ${p.phone||'—'}</span>
+         <span>${icon('home','sm')} ${p.loc||'—'}</span>
+       </div>
+     </div>
+     <div style="margin-left:auto;position:relative;z-index:2" class="flex gap8">
+       <button class="btn" style="background:rgba(255,255,255,.15);border-color:rgba(255,255,255,.3);color:#fff" data-action="upload-avatar">${icon('user','sm')}Photo</button>
+       <button class="btn" style="background:#fff;border-color:#fff;color:var(--sidebar)" data-action="edit-profile">${icon('edit','sm')}Edit profile</button>
+     </div>
+   </div>
+   <div class="tabs mt24"><div class="tab active" data-tab="pr-details">Details</div><div class="tab" data-tab="pr-security">Security</div><div class="tab" data-tab="pr-prefs">Preferences</div><div class="tab" data-tab="pr-activity">Activity</div></div>
+   <div id="pr-details" class="tabpane">
+     <div class="grid g-2">
+       <div class="card"><div class="ch"><h3>Personal information</h3></div><div class="cb">
+         <div class="detail-row"><span class="k">Full name</span><span class="v">${p.name||ro.name}</span></div>
+         <div class="detail-row"><span class="k">Designation</span><span class="v">${p.desig||ro.name}</span></div>
+         <div class="detail-row"><span class="k">Employee / Reg. ID</span><span class="v mono">${p.emp||'—'}</span></div>
+         <div class="detail-row"><span class="k">Email</span><span class="v">${p.email||'—'}</span></div>
+         <div class="detail-row"><span class="k">Phone</span><span class="v">${p.phone||'—'}</span></div>
+       </div></div>
+       <div class="card"><div class="ch"><h3>Organisation & role</h3></div><div class="cb">
+         <div class="detail-row"><span class="k">Department</span><span class="v">${p.dept||'—'}</span></div>
+         <div class="detail-row"><span class="k">Active role</span><span class="v"><span class="badge2 b-blue">${ro.name}</span></span></div>
+         <div class="detail-row"><span class="k">Reports to</span><span class="v">${p.reports||'—'}</span></div>
+         <div class="detail-row"><span class="k">Location</span><span class="v">${p.loc||'—'}</span></div>
+         <div class="detail-row"><span class="k">Member since</span><span class="v">${p.joined||'—'}</span></div>
+       </div></div>
+     </div>
+   </div>
+   <div id="pr-security" class="tabpane hidden">
+     <div class="grid g-2">
+       <div class="card"><div class="ch"><h3>Password</h3></div><div class="cb">
+         <p class="muted">Keep your account secure with a strong password. Sessions follow the portal login, logout & timeout policy.</p>
+         <div class="detail-row"><span class="k">Password last changed</span><span class="v">14-May-2026</span></div>
+         <button class="btn primary mt16" data-action="change-pw">${icon('shield','sm')}Change password</button>
+       </div></div>
+       <div class="card"><div class="ch"><h3>Sessions & access</h3></div><div class="cb">
+         <div class="detail-row"><span class="k">Two-factor (OTP)</span><span class="v"><div class="switch on" data-action="save-generic"></div></span></div>
+         <div class="detail-row"><span class="k">Session timeout</span><span class="v">30 minutes</span></div>
+         <div class="detail-row"><span class="k">Last login</span><span class="v">Today · 09:42 · New Delhi</span></div>
+         <div class="note mt16">${icon('shield','sm')} Critical actions on your account are audit-logged.</div>
+       </div></div>
+     </div>
+   </div>
+   <div id="pr-prefs" class="tabpane hidden">
+     <div class="card"><div class="ch"><h3>Notification preferences</h3></div><div class="cb">
+       ${[['Email notifications',true],['In-portal alerts',true],['MOM & decision announcements',true],['Payment & invoice reminders',S.role==='cab'||S.role==='finance'],['Weekly summary digest',false]].map(([t,on])=>
+         `<div class="detail-row"><span class="k">${t}</span><span class="v"><div class="switch ${on?'on':''}" data-action="save-generic"></div></span></div>`).join('')}
+       <div class="right mt16"><button class="btn primary" data-action="save-generic">${icon('check','sm')}Save preferences</button></div>
+     </div></div>
+   </div>
+   <div id="pr-activity" class="tabpane hidden">
+     <div class="card"><div class="ch"><h3>Recent activity</h3></div><div class="cb">
+       ${[['Signed in','Today · 09:42'],['Updated notification preferences','Yesterday · 17:10'],['Viewed application NABCB-QMS-1248','Yesterday · 14:22'],['Changed password','14-May-2026 · 11:05'],['Profile details updated','02-May-2026 · 10:30']].map(a=>
+         `<div class="flex between aic" style="padding:11px 0;border-bottom:1px solid var(--outline)"><span>${a[0]}</span><span class="muted">${a[1]}</span></div>`).join('')}
+     </div></div>
+   </div>`;
+};
 
 /* ----- Audit ----- */
 VIEWS.audit=()=>`
-  ${pageHead('Audit Log','Role-switch, login-as, payment bypass, findings delete/withdraw, man-day & approvals')}
+  ${pageHead('Audit Log','Role-switch, user management, payment bypass, findings delete/withdraw, man-day & approvals')}
   <div class="card"><div class="ch"><h3>Critical actions</h3><div class="flex gap8"><input class="f" style="width:180px" placeholder="Filter action…"><button class="btn sm" data-action="download" data-name="Audit log">${icon('download','sm')}Export</button></div></div>
    <div class="cb">${AUDIT.map(a=>`<div class="audit-row"><span class="tag">${a.tag}</span><div><div style="font-weight:600">${a.who}</div><div class="muted">${a.d}</div></div><div class="muted" style="margin-left:auto;white-space:nowrap">${a.t}</div></div>`).join('')}</div></div>`;
 
