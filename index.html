@@ -1,0 +1,79 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>NABCB Accreditation Portal — Enhancement Prototype | QCI</title>
+<meta name="description" content="Functional prototype for the Enhancement of the NABCB Accreditation Portal — Tender ref. QCI/IT/0626/536. Prepared by Webority Technologies.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="assets/css/style.css">
+</head>
+<body>
+
+<!-- LOGIN -->
+<div id="login">
+  <div class="login-hero">
+    <div class="brand-row">
+      <div class="seal">QCI</div>
+      <div>
+        <div style="font-weight:800;font-size:17px;letter-spacing:.02em">NABCB Accreditation Portal</div>
+        <div style="font-size:11px;color:#90a4c8;letter-spacing:.12em;font-weight:600">QUALITY COUNCIL OF INDIA</div>
+      </div>
+    </div>
+    <div>
+      <h1>Enhanced Accreditation<br>Portal — Working Prototype</h1>
+      <p>Role-based workflows for application processing, assessment, recommendation, ACM &amp; MOM, and an in-portal Finance console — built per Tender <b>QCI/IT/0626/536</b>.</p>
+      <div style="margin-top:22px" id="loginFeats"></div>
+    </div>
+    <div style="font-size:12px;color:#90a4c8">Prepared by <b style="color:#fff">Webority Technologies</b> · Indicative prototype for evaluation</div>
+  </div>
+  <div class="login-form">
+    <div class="login-card">
+      <div class="eyebrow">Sign in to continue</div>
+      <h2>Choose a role to explore</h2>
+      <p class="muted" style="font-size:13px">This prototype demonstrates the same portal under each stakeholder role. A Super Admin can also <b>login-as</b> any user once inside.</p>
+      <div class="role-pick" id="rolePick"></div>
+    </div>
+  </div>
+</div>
+
+<!-- APP -->
+<div id="app" class="hidden">
+  <aside class="sidebar">
+    <div class="logo">
+      <div class="seal">QCI</div>
+      <div><b>NABCB Portal</b><span>ACCREDITATION</span></div>
+    </div>
+    <nav class="nav" id="nav"></nav>
+    <div class="foot">v2.0 · Enhancement build<br>Indicative prototype</div>
+  </aside>
+  <div class="main">
+    <header class="topbar">
+      <div class="crumbs" id="crumbs"></div>
+      <div class="spacer"></div>
+      <div id="impersonateBanner"></div>
+      <button class="tbtn" id="searchBtn" title="Search">__IC_search__</button>
+      <button class="tbtn" id="notifBtn" title="Notifications"><span class="dot"></span>__IC_bell__</button>
+      <div class="role-switch" id="roleSwitch">
+        <div class="avatar" id="avatar">DO</div>
+        <div class="who"><b id="whoName">Dealing Officer</b><span id="whoRole">Active role</span></div>
+        __IC_chev__
+      </div>
+    </header>
+    <main class="content" id="view"></main>
+  </div>
+  <!-- chatbot -->
+  <button class="chat-fab" id="chatFab" title="Internal Discussion Chatbot">__IC_msg__</button>
+  <div class="chat-panel hidden" id="chatPanel"></div>
+</div>
+
+<div id="modalRoot"></div>
+<div id="dropRoot"></div>
+<div id="toasts"></div>
+
+<script src="assets/js/data.js"></script>
+<script src="assets/js/app.js"></script>
+</body>
+</html>
