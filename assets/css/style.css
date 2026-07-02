@@ -1,10 +1,10 @@
 /* ============================================================
-   SAMAR — NABCB Accreditation Portal (Enhancement Prototype)
+   NABCB Accreditation Portal (Enhancement Prototype)
    QCI / NABCB · Tender ref QCI/IT/0626/536
-   Design system: SAMAR UI Kit (Inter · #1A4C8D sidebar · #1B84FF primary)
+   Design system: NABCB portal UI (Inter · #1A4C8D sidebar · #1B84FF primary)
    ============================================================ */
 :root{
-  /* SAMAR primary / info */
+  /* primary / info */
   --primary:#1B84FF; --primary-active:#056EE9; --primary-30:#C5DCFE; --primary-15:#E2EEFF; --primary-10:#ECF3FF; --primary-5:#F5F9FF;
   --sidebar:#1A4C8D; --sidebar-2:#173F76; --sidebar-line:rgba(255,255,255,.14);
   /* status */
@@ -17,7 +17,7 @@
   /* neutrals */
   --heading:#071437; --font1:#252F4A; --font2:#4B5675; --font3:#78829D; --font4:#99A1B7; --font5:#C4CADA;
   --outline:#EBEDF3; --bg:#F5F6FA; --card:#FFFFFF; --field:#FCFCFC;
-  /* scheme accent colors (kept, mapped to SAMAR-ish) */
+  /* scheme accent colors (kept, mapped to brand) */
   --qms:#1B84FF; --ems:#3D8BFD; --fsms:#17C653; --enms:#F6B100; --pcb:#7239EA;
   --radius:10px; --radius-sm:8px; --radius-xs:6px;
   --shadow:0 1px 2px rgba(7,20,55,.04),0 4px 16px rgba(7,20,55,.05);
@@ -145,7 +145,7 @@ svg.ic.lg{width:22px;height:22px}
 @media(max-width:1200px){.g-5{grid-template-columns:repeat(3,1fr)}.g-4{grid-template-columns:repeat(2,1fr)}}
 @media(max-width:820px){.g-5,.g-4,.g-3,.g-2{grid-template-columns:1fr}}
 
-/* scheme counter cards — SAMAR flat with left accent */
+/* scheme counter cards — flat with left accent */
 .counter{border-radius:var(--radius);padding:18px 20px;position:relative;overflow:hidden;box-shadow:var(--shadow);background:var(--card);border:1px solid var(--outline);border-left:4px solid var(--primary)}
 .counter .v{font-size:29px;font-weight:700;line-height:1;color:var(--heading)}
 .counter .l{font-size:12.5px;font-weight:600;margin-top:7px;color:var(--font3);text-transform:uppercase;letter-spacing:.04em}
@@ -176,7 +176,7 @@ table.tbl tbody tr:last-child td{border-bottom:none}
 .linklike{color:var(--primary);font-weight:600;cursor:pointer}
 .linklike:hover{text-decoration:underline}
 
-/* SAMAR status tags — uppercase pill */
+/* status tags — uppercase pill */
 .badge2{display:inline-flex;align-items:center;gap:5px;font-size:10.5px;font-weight:700;padding:3px 9px;border-radius:5px;white-space:nowrap;text-transform:uppercase;letter-spacing:.03em}
 .b-grey{background:var(--bg);color:var(--font3);border:1px solid var(--outline)}
 .b-blue{background:var(--info-lt);color:var(--primary)}
@@ -231,7 +231,7 @@ fieldset.box legend{font-weight:600;font-size:13px;color:var(--primary);padding:
 .modal .mf{padding:15px 22px;border-top:1px solid var(--outline);display:flex;justify-content:flex-end;gap:10px;background:var(--bg)}
 .x{cursor:pointer;color:var(--font3)}.x:hover{color:var(--heading)}
 
-/* toast — SAMAR toaster */
+/* toast — toaster */
 #toasts{position:fixed;bottom:24px;right:24px;z-index:100;display:flex;flex-direction:column;gap:10px}
 .toast{background:#fff;color:var(--font1);padding:13px 16px;border-radius:var(--radius-sm);box-shadow:var(--shadow-lg);font-size:13px;font-weight:500;display:flex;align-items:center;gap:11px;animation:slideIn .25s;max-width:380px;border-left:4px solid var(--primary)}
 .toast svg{color:var(--primary)}
